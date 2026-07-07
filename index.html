@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FoodieHub</title>
+  <meta name="description" content="FoodieHub — modern restaurant landing page with menu, reservation form, testimonials and chatbot." />
+
+  <style>
+    :root{
+      --bg:#0f1720; /* dark */
+      --card:#0f1720;
+      --muted:#ffffff;
+      --accent:#ff7a59; /* food orange */
+      --accent-2:#ffd166;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --glass-3: rgba(255,255,255,0.06);
+      --success:#3ad29f;
+      font-family: 'Times New Roman', Times, serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#071016 60%);
+      color:#ffffff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+
+    /* Layout */
+ header{position:fixed;top:0;left:0;right:0;z-index:60;background:#4e3612e6;backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,0.05);padding:16px 32px;display:flex;align-items:center;justify-content:space-between;}
+    .nav{display:flex;gap:18px;align-items:center}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:700}
+    .logo img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);}
+    .nav a{color:var(--muted);text-decoration:none;padding:8px;border-radius:8px}
+    .nav a:hover{color:#fff}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 16px;border-radius:10px;font-weight:700;color:#071016;cursor:pointer}
+
+    main{max-width:1200px;margin:0 auto;padding-top:110px;padding-bottom:60px}
+
+    /* HERO */
+    .hero{min-height:80vh;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+    .hero-left{padding:32px}
+    .slogan{font-size:18px;color:var(--accent-2);font-weight:700;letter-spacing:0.6px}
+    h1{font-size:48px;margin:12px 0 10px}
+    p.lead{color:var(--muted);max-width:56ch}
+    .hero-ctas{margin-top:18px;display:flex;gap:12px;align-items:center}
+
+    /* animated food card */
+    .hero-right{display:flex;align-items:center;justify-content:center}
+    .food-card{width:360px;height:380px;border-radius:20px;background:linear-gradient(180deg,var(--card),#242424);box-shadow:0 10px 40px rgba(0,0,0,0.6);position:relative;overflow:hidden;padding:20px}
+    .food-bg{position:absolute;inset:0;background-image:radial-gradient(circle at 20% 10%, rgba(255,122,89,0.12), transparent 6%), radial-gradient(circle at 90% 70%, rgba(255,209,102,0.07), transparent 12%);filter:blur(6px);transform:scale(1.05)}
+    .plate{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+    .plate img{width:220px;height:220px;object-fit:cover;border-radius:50%;box-shadow:0 18px 40px rgba(0,0,0,0.6)}
+    .plate h3{margin:10px 0 2px}
+    .plate p{color:var(--muted);font-size:14px}
+
+    /* slight parallax via transform */
+    .parallax{transition:transform 0.25s ease}
+
+    /* MENU */
+    .menu-section{margin-top:48px}
+    .filters{display:flex;gap:10px;margin-bottom:18px}
+    .chip{background:var(--glass);padding:8px 12px;border-radius:999px;color:var(--muted);cursor:pointer;border:1px solid rgba(255,255,255,0.02)}
+    .chip.active{background:linear-gradient(90deg,rgba(255,122,89,0.12),rgba(255,209,102,0.06));color:var(--accent-2);border:1px solid rgba(255,122,89,0.12)}
+
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+    .food-card-mini{background:linear-gradient(180deg,var(--glass),transparent);padding:12px;border-radius:14px;display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,0.03);transition:transform .25s ease,box-shadow .25s ease}
+    .food-card-mini:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+    .food-card-mini img{width:80px;height:80px;object-fit:cover;border-radius:10px}
+    .food-info{flex:1}
+    .food-info h4{margin:0 0 6px}
+    .price{font-weight:800;color:var(--accent-2)}
+    .add-cart{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:10px;cursor:pointer}
+
+    /* Testimonials */
+    .testimonials{margin-top:48px;background:linear-gradient(180deg,transparent,transparent);padding:18px;border-radius:14px}
+    .slider{position:relative;overflow:hidden;padding:6px}
+    .slides{display:flex;gap:12px;transition:transform 0.6s ease}
+    .slide{min-width:100%;padding:18px;background:var(--card);border-radius:12px}
+    .dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+    .dot{width:10px;height:10px;border-radius:50%;background:var(--glass);cursor:pointer}
+    .dot.active{background:var(--accent)}
+
+    /* Reservation */
+    .reservation{margin-top:48px;background:linear-gradient(180deg,rgba(213, 197, 197, 0.02),transparent);padding:18px;border-radius:12px}
+    .form-row{display:flex;gap:12px}
+    .field{flex:1;display:flex;flex-direction:column;margin-bottom:10px}
+    input,select{background:transparent;border:1px solid rgb(255, 255, 255);padding:10px;border-radius:8px;color:inherit}
+    .small{width:160px}
+
+    /* Chatbot */
+    .chat-toggle{position:fixed;right:20px;bottom:20px;z-index:80}
+    .chat-button{width:62px;height:62px;border-radius:999px;background:linear-gradient(180deg,var(--accent),#ff8b6a);border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(0,0,0,0.5);cursor:pointer}
+    .chat-window{position:fixed;right:20px;bottom:100px;z-index:90;width:360px;max-width:92vw;border-radius:12px;background:linear-gradient(180deg,#07151b, #0b252b);box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;display:flex;flex-direction:column}
+    .chat-header{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .messages{padding:12px;height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:80%;padding:10px;border-radius:10px}
+    .msg.user{align-self:flex-end;background:linear-gradient(180deg,#0e1720,#0a1420);border:1px solid rgba(255,255,255,0.02)}
+    .msg.bot{align-self:flex-start;background:linear-gradient(180deg,#112028,#0f2b2b);border:1px solid rgba(255,255,255,0.02)}
+    .chat-input{display:flex;padding:12px;gap:8px;border-top:1px solid rgba(255,255,255,0.02)}
+    .chat-input input{flex:1;padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.03)}
+    .send{padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:#071016;cursor:pointer}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;gap:18px}
+      header{padding:12px}
+      main{padding-top:90px;padding-left:18px;padding-right:18px}
+      .hero-right{order: -1}
+    }
+
+        /* Footer */
+    footer{background:#4e330ce6;padding:2px 20px;text-align:center;border-top:1px solid rgba(255,255,255,0.05);color:var(--muted);margin-top:80px}
+    footer a{color:var(--accent-2);text-decoration:none;margin:0 8px}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .center{text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="https://www.pngitem.com/pimgs/m/4-40521_food-icon-png-white-food-icon-png-transparent.png" alt="FoodieHub logo" />
+      <div>
+        <div>FoodieHub</div>
+        <div style="font-size:12px;color:var(--muted)">Taste the moment</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#menu">Menu</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="#reserve">Reserve</a>
+      <button class="btn" id="bookNow">Book a Table</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <div class="slogan">Fresh • Fast • Flavorful</div>
+        <h1>WELLCOME TO FOODIEHUB</h1>
+        <h2> where hunger meets happiness</h2>
+        <p class="lead">Delicious meals handcrafted with passion. Explore our menu, reserve a table, or chat with our bot to get recommendations.</p>
+        <div class="hero-ctas">
+          <button class="btn" id="scrollMenu">Explore Menu</button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="food-card parallax" id="foodCard">
+          <div class="food-bg"></div>
+          <div class="plate">
+            <img src="https://static.vecteezy.com/system/resources/previews/030/683/548/non_2x/burgers-high-quality-4k-hdr-free-photo.jpg" alt="dish"/>
+            <h3>Chef's Special Burger</h3>
+            <p class="muted">A juicy delight with secret sauce</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu" class="menu-section">
+      <h1 style="text-align: center;">Our Menu</h1>
+      <div class="filters" id="filters"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="testimonials">
+      <h1 style="text-align: center;">What customers say</h1>
+      <div class="slider">
+        <div class="slides" id="slides"></div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- Reservation -->
+    <section id="reserve" class="reservation">
+      <h1 style="text-align: center;">Reserve a Table</h1>
+      <form id="reserveForm">
+        <div class="form-row">
+          <div class="field"><label>Name</label><input name="name" required /></div>
+          <div class="field"><label>Email</label><input name="email" type="email" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Date</label><input name="date" type="date" required /></div>
+          <div class="field"><label>Time</label><input name="time" type="time" required /></div>
+          <div class="field small"><label>Guests</label><select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button class="btn" type="submit">Reserve</button>
+          <button class="chip" type="button" id="saveLocal">Save Locally</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Chatbot -->
+  <div class="chat-toggle">
+    <button class="chat-button" id="openChat" title="Chat with us">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
+        <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" fill="#fff" opacity="0.95"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="chat-window" id="chatWindow" style="display:none">
+    <div class="chat-header">
+      <div style="font-weight:700">FoodieBot</div>
+      <div style="margin-left:auto;color:var(--muted);font-size:13px">Answers & Reservations</div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="chat-input">
+      <input id="chatInput" placeholder="Ask: What's today's special?" />
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+  </div>
+
+   <footer>
+    <p>© 2026 Alishba Khan. All rights reserved.</p>
+    <p>
+      <a href="#menu">Menu</a> |
+      <a href="#testimonials">Reviews</a> |
+      <a href="#reserve">Reserve</a>
+    </p>
+  </footer>
+  <script>
+/*************** MENU SETUP ***************/
+const MENU = [
+  {id:1,name:'Classic Burger',cat:'Fast Food',price:7.99,img:'https://i.pinimg.com/originals/4b/84/7a/4b847ae8fa80110542792a898831e121.jpg'},
+  {id:2,name:'Cheesy Fries',cat:'Fast Food',price:3.99,img:'https://cheffrecipes.com/wp-content/uploads/2024/10/Loaded-Bacon-Cheese-Fries-Recipe.jpg'},
+  {id:3,name:'Chocolate Lava Cake',cat:'Desserts',price:5.50,img:'https://www.lovefromtheoven.com/wp-content/uploads/2015/01/molten-lava-cake-e1644268503444.jpg'},
+  {id:4,name:'Mango Smoothie',cat:'Drinks',price:4.50,img:'https://simmerandsage.com/wp-content/uploads/2023/07/Mango-Smoothie-without-Yogurt1.jpg'},
+  {id:5,name:'Chicken Wrap',cat:'Fast Food',price:6.99,img:'https://yum.familyfreshrecipes.com/wp/wp-content/uploads/2024/12/IMG_1991-1024x927.jpeg'},
+  {id:6,name:'Cheesecake',cat:'Desserts',price:5.99,img:'http://www.taste.com.au/images/recipes/agt/2008/05/19621.jpg'},
+  {id:7,name:'Iced Coffee',cat:'Drinks',price:3.50,img:'https://tse1.mm.bing.net/th/id/OIP.L5vvdc8Dfys26Qq26jBHnAHaEK?pid=Api&P=0&h=220'},
+  {id:8,name:'Grilled Chicken',cat:'Fast Food',price:8.99,img:'https://www.jocooks.com/wp-content/uploads/2022/07/grilled-chicken-breast-1-21.jpg'},
+  {id:9,name:'Strawberry Milkshake',cat:'Drinks',price:4.99,img:'https://www.unicornsinthekitchen.com/wp-content/uploads/2021/07/Strawberry-Milkshake-2.1200px-1-of-1.jpg'},
+  {id:10,name:'Brownie Sundae',cat:'Desserts',price:6.50,img:'https://recipes.net/wp-content/uploads/2023/05/johnny-s-brownie-sundae-recipe_c290bc78a718538230040765525c9084.jpeg'}
+];
+
+const filtersEl = document.getElementById('filters');
+const cats = ['All',...new Set(MENU.map(m=>m.cat))];
+cats.forEach(c=>{
+  const btn=document.createElement('button');
+  btn.className='chip'+(c==='All'?' active':'');
+  btn.innerText=c;
+  btn.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderMenu(c)};
+  filtersEl.appendChild(btn);
+});
+
+function renderMenu(category='All'){
+  const grid=document.getElementById('menuGrid');
+  grid.innerHTML='';
+  MENU.filter(m=>category==='All'||m.cat===category).forEach(item=>{
+    grid.innerHTML+=`
+      <div class="food-card-mini">
+        <img src="${item.img}" alt="${item.name}">
+        <div class="food-info">
+          <h4>${item.name}</h4>
+          <div class="muted">${item.cat}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="price">$${item.price.toFixed(2)}</div>
+        </div>
+      </div>`;
+  });
+}
+renderMenu();
+
+/*************** HERO ANIMATION ***************/
+document.addEventListener('mousemove',e=>{
+  const card=document.getElementById('foodCard');
+  const x=(e.clientX/window.innerWidth-0.5)*12;
+  const y=(e.clientY/window.innerHeight-0.5)*8;
+  card.style.transform=`translate(${x}px,${y}px) scale(1.02)`;
+});
+
+/*************** SMOOTH SCROLL ***************/
+document.getElementById('scrollMenu').onclick=()=>document.querySelector('#menu').scrollIntoView({behavior:'smooth'});
+document.getElementById('bookNow').onclick=()=>document.querySelector('#reserve').scrollIntoView({behavior:'smooth'});
+
+/*************** TESTIMONIALS ***************/
+const TESTIMONIALS = [
+  {name:'Ayesha',text:'Amazing flavors and quick service — my go-to place!',stars:5},
+  {name:'Bilal',text:'Cozy vibe and the burger was unforgettable.',stars:5},
+  {name:'Sara',text:'Tried the cheesecake; heavenly.',stars:4},
+];
+const slides=document.getElementById('slides');
+const dots=document.getElementById('dots');
+TESTIMONIALS.forEach((t,i)=>{
+  slides.innerHTML+=`<div class="slide"><p>"${t.text}"</p><div style="margin-top:12px;font-weight:700">- ${t.name}</div></div>`;
+  dots.innerHTML+=`<div class="dot${i===0?' active':''}" data-i="${i}"></div>`;
+});
+let cur=0;
+function showSlide(i){
+  cur=i;
+  slides.style.transform=`translateX(-${100*i}%)`;
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));
+}
+dots.addEventListener('click',e=>{if(e.target.classList.contains('dot'))showSlide(+e.target.dataset.i);});
+setInterval(()=>showSlide((cur+1)%TESTIMONIALS.length),4000);
+
+/*************** RESERVATION FORM ***************/
+const form=document.getElementById('reserveForm');
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const data=Object.fromEntries(new FormData(form).entries());
+  if(!data.name||!data.email||!data.date||!data.time){
+    alert('Please fill in all required fields.');
+    return;
+  }
+  const reservations=JSON.parse(localStorage.getItem('reservations')||'[]');
+  reservations.push(data);
+  localStorage.setItem('reservations',JSON.stringify(reservations));
+  alert(`Thank you ${data.name}! Your table for ${data.guests} on ${data.date} at ${data.time} has been reserved.`);
+  form.reset();
+});
+document.getElementById('saveLocal').onclick=()=>{
+  const data=Object.fromEntries(new FormData(form).entries());
+  if(!data.name)return alert('Enter at least your name to save draft.');
+  localStorage.setItem('lastReservationDraft',JSON.stringify(data));
+  alert('Draft saved locally!');
+};
+const draft=JSON.parse(localStorage.getItem('lastReservationDraft')||'null');
+if(draft){for(const k in draft){if(form.elements[k])form.elements[k].value=draft[k];}}
+
+/*************** CHATBOT (NO BACKEND NEEDED) ***************/
+const openChat=document.getElementById('openChat');
+const chatWindow=document.getElementById('chatWindow');
+const messages=document.getElementById('messages');
+const chatInput=document.getElementById('chatInput');
+const sendBtn=document.getElementById('sendBtn');
+
+openChat.onclick=()=>chatWindow.style.display=chatWindow.style.display==='none'?'flex':'none';
+
+function addMsg(text,from='bot'){
+  const div=document.createElement('div');
+  div.className='msg '+(from==='user'?'user':'bot');
+  div.innerText=text;
+  messages.appendChild(div);
+  messages.scrollTop=messages.scrollHeight;
+}
+
+function botReply(q){
+  q=q.toLowerCase();
+  if(q.includes('hi')||q.includes('hello')) return 'Hi there! 👋 Welcome to FoodieHub. Ask me about menu, specials, or reservations.';
+  if(q.includes('special')) return "Today's special is our Chef’s Special Burger with crispy fries 🍔🍟";
+  if(q.includes('open')||q.includes('time')||q.includes('hour')) return 'We are open every day from 11:00 AM to 11:00 PM.';
+  if(q.includes('menu')) return 'We serve Fast Food, Desserts, and Drinks. You can explore our menu section for pictures!';
+  if(q.includes('dessert')) return 'Desserts include Chocolate Lava Cake, Cheesecake, and Brownie Sundae 🍰';
+  if(q.includes('drink')||q.includes('beverage')) return 'We offer Mango Smoothie, Iced Coffee, and Strawberry Milkshake 🥤';
+  if(q.includes('reserve')||q.includes('book')) return 'To reserve a table, fill out the reservation form below the page.';
+  if(q.includes('thanks')||q.includes('thank')) return 'You’re welcome! 😊 Enjoy your meal.';
+  return "Sorry, I didn’t understand that. Try asking about menu, timings, or how to book a table!";
+}
+
+function handleMsg(){
+  const q=chatInput.value.trim();
+  if(!q)return;
+  addMsg(q,'user');
+  chatInput.value='';
+  setTimeout(()=>addMsg(botReply(q),'bot'),600);
+}
+
+sendBtn.onclick=handleMsg;
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')handleMsg();});
+
+addMsg("👋 Hello! I'm FoodieBot — ask me about menu, timing, desserts, or reservations.");
+
+/*************** SCROLL REVEAL ***************/
+const revealEls=document.querySelectorAll('.menu-grid,.testimonials,.reservation');
+revealEls.forEach(el=>{el.style.opacity=0;el.style.transform='translateY(20px)';el.style.transition='all .6s ease';});
+function reveal(){revealEls.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<window.innerHeight-80){el.style.opacity=1;el.style.transform='translateY(0)';}});}
+window.addEventListener('scroll',reveal);reveal();
+</script>
+
+</body>
+</html>
